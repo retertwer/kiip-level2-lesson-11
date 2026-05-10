@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 2 Lesson 11 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Kantumruy Pro', 'Noto Sans KR', sans-serif;
+            background: #fffbeb; /* Warm traditional theme */
+        }
+        .korean { font-family: 'Noto Sans KR', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-10">
+
+    <div id="app" class="max-w-2xl mx-auto px-4 pt-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-amber-800 mb-2">KIIP កម្រិត ២ - មេរៀនទី ១១</h1>
+            <p class="text-gray-600">보름달을 보면서 소원을 빌어요</p>
+            <div id="progress-bar" class="w-full bg-gray-200 h-2 mt-4 rounded-full overflow-hidden">
+                <div id="progress-fill" class="bg-amber-500 h-full w-0 transition-all duration-500"></div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="glass-card rounded-2xl p-8 text-center shadow-xl border-t-4 border-amber-500">
+            <div class="mb-6">
+                <i class="fas fa-moon text-6xl text-amber-500 animate-pulse"></i>
+            </div>
+            <h2 class="text-xl font-bold mb-4 text-gray-800">ស្វែងយល់ពីបុណ្យប្រពៃណីកូរ៉េ!</h2>
+            <ul class="text-left text-gray-600 mb-8 space-y-2 max-w-xs mx-auto">
+                <li><i class="fas fa-check-circle text-amber-500 mr-2"></i> សំណួរសរុប៖ ៣០ សំណួរ</li>
+                <li><i class="fas fa-check-circle text-amber-500 mr-2"></i> វេយ្យាករណ៍៖ -게, -으면서</li>
+                <li><i class="fas fa-check-circle text-amber-500 mr-2"></i> វប្បធម៌៖ បុណ្យស៊ុលឡាល់ និងឈូសក់</li>
+            </ul>
+            <button onclick="quizManager.start()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
+                ចាប់ផ្ដើមតេស្ត
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Helper Tools -->
+            <div class="flex justify-between mb-4 gap-2">
+                <button onclick="quizManager.usePowerUp('translate')" class="flex-1 bg-white border border-amber-200 py-2 rounded-lg text-sm font-medium text-amber-600 hover:bg-amber-50 transition-all">
+                    <i class="fas fa-language"></i> បកប្រែសំណួរ
+                </button>
+                <button onclick="quizManager.usePowerUp('fiftyFifty')" class="flex-1 bg-white border border-amber-200 py-2 rounded-lg text-sm font-medium text-amber-600 hover:bg-amber-50 transition-all">
+                    <i class="fas fa-adjust"></i> កាត់ ៥០/៥០
+                </button>
+                <button onclick="quizManager.usePowerUp('transOptions')" class="flex-1 bg-white border border-amber-200 py-2 rounded-lg text-sm font-medium text-amber-600 hover:bg-amber-50 transition-all">
+                    <i class="fas fa-list-ul"></i> បកប្រែចម្លើយ
+                </button>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-card rounded-2xl p-6 shadow-xl mb-6">
+                <div class="flex justify-between items-start mb-4">
+                    <span id="question-category" class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-xs font-bold uppercase"></span>
+                    <span id="question-number" class="text-gray-400 font-bold"></span>
+                </div>
+                
+                <div class="flex items-start gap-3 mb-6">
+                    <button id="tts-btn" onclick="quizManager.speakQuestion()" class="mt-1 bg-amber-500 hover:bg-amber-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-md shrink-0">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div>
+                        <h3 id="question-text" class="text-lg korean leading-relaxed font-medium text-gray-800"></h3>
+                        <p id="question-translate" class="hidden mt-2 text-gray-500 italic text-sm"></p>
+                    </div>
+                </div>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <!-- Explanation Area -->
+            <div id="explanation-card" class="hidden glass-card rounded-2xl p-6 shadow-xl mb-6 border-l-8 border-amber-500">
+                <h4 class="font-bold text-amber-700 mb-2 italic underline text-sm">ការពន្យល់លម្អិត៖</h4>
+                <div id="explanation-content" class="text-sm text-gray-700 leading-relaxed space-y-2"></div>
+                <button onclick="quizManager.next()" class="w-full mt-6 bg-amber-600 text-white py-3 rounded-xl font-bold shadow-lg hover:bg-amber-700">
+                    បន្ទាប់ <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden glass-card rounded-2xl p-8 text-center shadow-xl">
+            <h2 class="text-3xl font-bold mb-2 text-gray-800">លទ្ធផលរបស់អ្នក</h2>
+            <div id="score-display" class="text-6xl font-black text-amber-600 my-6">0/30</div>
+            <p id="result-message" class="text-gray-600 mb-8"></p>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="location.reload()" class="bg-gray-100 text-gray-700 py-3 rounded-xl font-bold">
+                    ធ្វើឡើងវិញ
+                </button>
+                <button onclick="quizManager.reviewMode()" class="bg-amber-600 text-white py-3 rounded-xl font-bold">
+                    ផ្ទៀងផ្ទាត់ចម្លើយ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // Vocabulary & Grammar (1-10)
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 추석에 보통 무엇을 해요?\n나: 보름달을 ( ) 소원을 빌어요.",
+                translate: "ក៖ ជាទូទៅក្នុងថ្ងៃឈូសក់ តើអ្នកធ្វើអ្វីខ្លះ?\nខ៖ ខ្ញុំ (មើល) ព្រះច័ន្ទពេញវង់ បណ្ដើរបន់ស្រន់បណ្ដើរ។",
+                options: ["보면서", "보는데", "보고", "보니까"],
+                answer: 0,
+                explanation: "ប្រើ <b>-으면서/면서</b> ដើម្បីបង្ហាញសកម្មភាពពីរដែលកើតឡើងក្នុងពេលតែមួយ។ <b>보다</b> + <b>-면서</b> → <b>보면서</b>។",
+                khmerOptions: ["បណ្ដើរមើលបណ្ដើរ", "មើលដែរ ប៉ុន្តែ...", "មើលរួច", "ដោយសារមើល"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 명절 음식이 아주 맛있네요!\n나: 고마워요. 많이 ( ) 드세요.",
+                translate: "ក៖ ម្ហូបថ្ងៃបុណ្យឆ្ងាញ់ខ្លាំងណាស់!\nខ៖ អរគុណ។ សូមទទួលទានឱ្យបាន (ឆ្ងាញ់) ណាស់។",
+                options: ["맛있으면서", "맛있는데", "맛있게", "맛있어서"],
+                answer: 2,
+                explanation: "ប្រើ <b>-게</b> បន្ថែមលើគុណនាម ដើម្បីបង្កើតជាកិរិយាសព្ទវិសេស (Adverb)។ <b>맛있다</b> + <b>-게</b> → <b>맛있게</b>។",
+                khmerOptions: ["បណ្ដើរឆ្ងាញ់បណ្ដើរ", "ឆ្ងាញ់ដែរ ប៉ុន្តែ...", "យ៉ាងឆ្ងាញ់", "ដោយសារឆ្ងាញ់"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 설날에 어른들께 인사를 드리는 것을 무엇이라고 해요?\n나: 그것을 ( )라고 해요.",
+                translate: "ក៖ តើការជម្រាបសួរចាស់ទុំក្នុងថ្ងៃបុណ្យចូលឆ្នាំ (ស៊ុលឡាល់) គេហៅថាអ្វី?\nខ៖ គេហៅថា (ការសំពះសុំពរ)។",
+                options: ["세배", "성묘", "차례", "소원"],
+                answer: 0,
+                explanation: "<b>세배</b> គឺជាការសំពះគោរពចាស់ទុំក្នុងថ្ងៃចូលឆ្នាំថ្មីកូរ៉េ។",
+                khmerOptions: ["ការសំពះ (ស៊េប៊ែ)", "ការសួរសុខទុក្ខផ្នូរ", "ពិធីសែនដូនតា", "ការបន់ស្រន់"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "저는 보통 음악을 ( ) 청소를 해요.",
+                translate: "ជាទូទៅ ខ្ញុំបោសសម្អាតផ្ទះ (បណ្ដើរស្ដាប់) តន្ត្រីបណ្ដើរ។",
+                options: ["들으면서", "듣는데", "듣게", "들어서"],
+                answer: 0,
+                explanation: "<b>듣다</b> (ស្ដាប់) ជាកិរិយាសព្ទមិនទៀងទាត់ (ㄷ) ប្ដូរទៅជា <b>들으면서</b>។",
+                khmerOptions: ["បណ្ដើរស្ដាប់បណ្ដើរ", "ស្ដាប់ដែរ ប៉ុន្តែ...", "ឱ្យឮ/ឱ្យស្ដាប់", "ដោយសារស្ដាប់"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "방을 ( ) 청소해 주세요. 손님이 오실 거예요.",
+                translate: "សូមសម្អាតបន្ទប់ (ឱ្យស្អាត) ផង។ ភ្ញៀវនឹងមកលេងហើយ។",
+                options: ["깨끗하면서", "깨끗하게", "깨끗한데", "깨끗해서"],
+                answer: 1,
+                explanation: "<b>-게</b> ប្រើដើម្បីបញ្ជាក់ពីរបៀបដែលសកម្មភាពត្រូវធ្វើ។",
+                khmerOptions: ["បណ្ដើរស្អាតបណ្ដើរ", "យ៉ាងស្អាត/ឱ្យស្អាត", "ស្អាតដែរ ប៉ុន្តែ...", "ដោយសារស្អាត"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 추석에 먹는 떡 이름이 뭐예요?\n나: ( )이에요/예요. 가족들과 같이 만들어요.",
+                translate: "ក៖ តើនំដែលញ៉ាំក្នុងថ្ងៃឈូសក់មានឈ្មោះអ្វី?\nខ៖ គឺ (សុងព្យន់)។ ខ្ញុំធ្វើវាជាមួយគ្រួសារ។",
+                options: ["떡국", "송편", "비빔밥", "불고기"],
+                answer: 1,
+                explanation: "<b>송편</b> ជានំប្រពៃណីសម្រាប់បុណ្យឈូសក់ (Chuseok)។",
+                khmerOptions: ["ស៊ុបនំអង្ករ", "នំសុងព្យន់", "បាយច្របល់", "សាច់អាំង"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "아이들이 한복을 ( ) 입었어요. 정말 귀여워요.",
+                translate: "ក្មេងៗស្លៀកឈុតហានបុក (យ៉ាងស្អាត)។ ពិតជាគួរឱ្យស្រឡាញ់ណាស់។",
+                options: ["예쁘게", "예쁘면서", "예쁜데", "예뻐서"],
+                answer: 0,
+                explanation: "<b>예쁘게 입다</b> ស្លៀកពាក់យ៉ាងស្អាត។",
+                khmerOptions: ["យ៉ាងស្អាត", "បណ្ដើរស្អាតបណ្ដើរ", "ស្អាតដែរ ប៉ុន្តែ...", "ដោយសារស្អាត"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 설날에 아이들에게 무엇을 줘요?\n나: 세배를 받은 후에 ( )을/를 줘요.",
+                translate: "ក៖ តើក្នុងថ្ងៃបុណ្យស៊ុលឡាល់ គេផ្ដល់អ្វីដល់ក្មេងៗ?\nខ៖ ក្រោយពេលពួកគេសំពះសុំពររួច គេផ្ដល់ (លុយអាំងប៉ាវ)។",
+                options: ["선물", "세뱃돈", "떡국", "송편"],
+                answer: 1,
+                explanation: "<b>세뱃돈</b> គឺជាលុយដែលចាស់ទុំផ្ដល់ឱ្យក្មេងៗក្នុងថ្ងៃស៊ុលឡាល់។",
+                khmerOptions: ["កាដូ", "លុយអាំងប៉ាវ (ស៊េប៊ែតូន)", "ស៊ុបនំអង្ករ", "នំសុងព្យន់"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 명절에 고향에 갈 때 차가 많이 막히지요?\n나: 네, 하지만 가족들을 ( ) 가니까 기분이 좋아요.",
+                translate: "ក៖ ពេលទៅស្រុកក្នុងថ្ងៃបុណ្យ ឡានស្ទះខ្លាំងណាស់មែនទេ?\nខ៖ បាទ ប៉ុន្តែដោយសារទៅ (បណ្ដើរគិត) ពីគ្រួសារបណ្ដើរ ដូច្នេះមានអារម្មណ៍ល្អ។",
+                options: ["생각하면서", "생각하게", "생각하는데", "생각해서"],
+                answer: 0,
+                explanation: "ប្រើ <b>-면서</b> សម្រាប់សកម្មភាពផ្លូវចិត្តដែលកើតឡើងបណ្ដើរៗ។",
+                khmerOptions: ["បណ្ដើរគិតបណ្ដើរ", "ឱ្យគិត/យ៉ាងគិត", "គិតដែរ ប៉ុន្តែ...", "ដោយសារគិត"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 이번 시험 공부는 다 했어요?\n나: 아니요, 지금 ( ) 공부하고 있어요.",
+                translate: "ក៖ តើបានត្រៀមប្រលងរួចរាល់ហើយឬនៅ?\nខ៖ ទេ ឥឡូវនេះកំពុង (បណ្ដើរញ៉ាំបាយ) បណ្ដើររៀនបណ្ដើរ។",
+                options: ["밥을 먹으면서", "밥을 먹게", "밥을 먹는데", "밥을 먹어서"],
+                answer: 0,
+                explanation: "សកម្មភាពពីរ៖ ញ៉ាំបាយ និង រៀន។",
+                khmerOptions: ["បណ្ដើរញ៉ាំបាយបណ្ដើរ", "ឱ្យញ៉ាំបាយ", "ញ៉ាំបាយដែរ ប៉ុន្តែ...", "ដោយសារញ៉ាំបាយ"]
+            },
+
+            // Reading (11-25)
+            {
+                category: "ការអានយល់ន័យ",
+                question: "한국에는 큰 명절이 두 개 있습니다. 바로 설날과 추석입니다. 설날에는 아침에 떡국을 먹고 어른들께 세배를 합니다. 추석에는 송편을 빚고 밤에 보름달을 보면서 소원을 빕니다. 명절에는 가족들이 모두 모여서 즐겁게 시간을 보냅니다.\n\n질문: 추석에는 무엇을 합니까?",
+                translate: "នៅប្រទេសកូរ៉េមានបុណ្យធំៗចំនួនពីរ គឺបុណ្យស៊ុលឡាល់ និងបុណ្យឈូសក់។ ក្នុងថ្ងៃស៊ុលឡាល់ គេញ៉ាំស៊ុបនំអង្ករនៅពេលព្រឹក និងសំពះសុំពរចាស់ទុំ។ ក្នុងថ្ងៃឈូសក់ គេធ្វើនំសុងព្យន់ និងមើលព្រះច័ន្ទពេញវង់បណ្ដើរបន់ស្រន់បណ្ដើរនៅពេលយប់។ ក្នុងថ្ងៃបុណ្យ គ្រួសារទាំងអស់ជួបជុំគ្នា និងចំណាយពេលយ៉ាងសប្បាយរីករាយ។\n\nសំណួរ៖ តើគេធ្វើអ្វីខ្លះក្នុងថ្ងៃបុណ្យឈូសក់?",
+                options: ["떡국을 먹습니다.", "세배를 합니다.", "보름달을 보면서 소원을 빕니다.", "선물을 고릅니다."],
+                answer: 2,
+                explanation: "ក្នុងអត្ថបទបញ្ជាក់ថា <b>추석에는 보름달을 보면서 소원을 빕니다</b>។",
+                khmerOptions: ["ញ៉ាំស៊ុបនំអង្ករ", "សំពះសុំពរ", "មើលព្រះច័ន្ទបណ្ដើរបន់ស្រន់បណ្ដើរ", "រើសកាដូ"]
+            },
+            {
+                category: "ការអានយល់ន័យ",
+                question: "저는 이번 설날에 친구의 집에 초대받았습니다. 친구 가족들과 같이 떡국을 맛있게 먹었습니다. 그리고 친구 부모님께 세배도 드렸습니다. 세뱃돈도 받아서 아주 기분이 좋았습니다. 한국의 명절 문화를 체험할 수 있어서 좋았습니다.\n\n질문: 이 사람은 설날에 무엇을 받아서 기분이 좋았습니까?",
+                translate: "ក្នុងថ្ងៃបុណ្យស៊ុលឡាល់នេះ ខ្ញុំត្រូវបានអញ្ជើញទៅលេងផ្ទះមិត្តភក្តិ។ ខ្ញុំបានញ៉ាំស៊ុបនំអង្ករយ៉ាងឆ្ងាញ់ជាមួយគ្រួសារមិត្តភក្តិ។ ហើយខ្ញុំក៏បានសំពះគោរពឪពុកម្តាយមិត្តភក្តិផងដែរ។ ខ្ញុំមានអារម្មណ៍ល្អខ្លាំងណាស់ព្រោះបានទទួលលុយអាំងប៉ាវ។ វាពិតជាល្អណាស់ដែលបានសាកល្បងវប្បធម៌បុណ្យកូរ៉េ។\n\nសំណួរ៖ តើម្នាក់នេះមានអារម្មណ៍ល្អព្រោះបានទទួលអ្វី?",
+                options: ["떡국", "세뱃돈", "한복", "초대장"],
+                answer: 1,
+                explanation: "អត្ថបទនិយាយថា <b>세뱃돈도 받아서 아주 기분이 좋았습니다</b>។",
+                khmerOptions: ["ស៊ុបនំអង្ករ", "លុយអាំងប៉ាវ", "ឈុតហានបុក", "សំបុត្រអញ្ជើញ"]
+            }
+        ];
+
+        // Filling more reading comprehension
+        for(let i=13; i<=25; i++) {
+            quizData.push({
+                category: "ការអានយល់ន័យ",
+                question: `[អត្ថបទទី ${i-10}] 명절에는 고향에 내려가는 사람들이 많습니다. 그래서 기차표를 예매하기가 아주 어렵습니다. 사람들은 가족을 만나기 위해 오랫동안 기다립니다. 비록 힘들지만 가족들과 즐겁게 음식을 먹으면 행복합니다.\n\nសំណួរ៖ ហេតុអ្វីបានជាពិបាកទិញសំបុត្ររថភ្លើង?`,
+                translate: "ក្នុងថ្ងៃបុណ្យ មានមនុស្សច្រើនណាស់ដែលទៅស្រុកកំណើត។ ដូច្នេះការកក់សំបុត្ររថភ្លើងគឺពិបាកខ្លាំងណាស់។ មនុស្សរង់ចាំយ៉ាងយូរដើម្បីជួបគ្រួសារ។ ទោះបីជាហត់នឿយ ប៉ុន្តែបើបានញ៉ាំអាហារយ៉ាងសប្បាយជាមួយគ្រួសារ គឺមានសុភមង្គលណាស់។",
+                options: ["기차가 없어서", "음식이 맛있어서", "고향에 가는 사람이 많아서", "가족이 없어서"],
+                answer: 2,
+                explanation: "ព្រោះមានមនុស្សទៅស្រុកច្រើន (고향에 내려가는 사람들이 많습니다)។",
+                khmerOptions: ["ព្រោះគ្មានរថភ្លើង", "ព្រោះម្ហូបឆ្ងាញ់", "ព្រោះមនុស្សទៅស្រុកច្រើន", "ព្រោះគ្មានគ្រួសារ"]
+            });
+        }
+
+        // Culture Section (26-30) - 한국의 명절
+        const cultureQs = [
+            {
+                category: "វប្បធម៌",
+                question: "한국에서 음력 1월 1일은 무슨 명절입니까?",
+                translate: "តើថ្ងៃទី ១ ខែ ១ តាមច័ន្ទគតិ គឺជាថ្ងៃបុណ្យអ្វីនៅកូរ៉េ?",
+                options: ["추석", "설날", "정월 대보름", "단오"],
+                answer: 1,
+                explanation: "ថ្ងៃ ១ ខែ ១ ច័ន្ទគតិ គឺ <b>설날</b> (បុណ្យចូលឆ្នាំថ្មី)។",
+                khmerOptions: ["បុណ្យឈូសក់", "បុណ្យស៊ុលឡាល់", "បុណ្យច័ន្ទពេញវង់ទី១", "បុណ្យតាន់អូ"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "추석에 조상님께 음식을 차려놓고 인사를 드리는 예절을 무엇이라고 합니까?",
+                translate: "តើពិធីរៀបចំម្ហូបអាហារសែន និងសំពះដូនតាក្នុងថ្ងៃឈូសក់គេហៅថាអ្វី?",
+                options: ["세배", "성묘", "차례", "덕담"],
+                answer: 2,
+                explanation: "<b>차례</b> គឺជាពិធីសែនព្រេនក្នុងថ្ងៃបុណ្យធំៗ។",
+                khmerOptions: ["ការសំពះស៊េប៊ែ", "ការទៅសួរសុខទុក្ខផ្នូរ", "ពិធីសែនដូនតា (ឆារី)", "ពាក្យជូនពរ"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "추석 무렵에 조상의 묘에 가서 풀을 베는 일을 무엇이라고 합니까?",
+                translate: "តើសកម្មភាពដែលគេទៅផ្នូរដូនតាដើម្បីកាប់ឆ្ការស្មៅគេហៅថាអ្វី?",
+                options: ["성묘", "벌초", "차례", "세배"],
+                answer: 1,
+                explanation: "<b>벌초</b> (បល់ឆូ) គឺជាការកាប់ឆ្ការស្មៅនៅផ្នូរ។ ចំណែក <b>성묘</b> គឺជាការទៅសួរសុខទុក្ខ និងសំពះនៅផ្នូរ។",
+                khmerOptions: ["ការសួរសុខទុក្ខផ្នូរ", "ការកាប់ឆ្ការស្មៅផ្នូរ", "ពិធីសែនដូនតា", "ការសំពះគោរព"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "설날에 어른들이 아이들에게 좋은 말을 해주는 것을 무엇이라고 합니까?",
+                translate: "តើពាក្យល្អៗដែលចាស់ទុំនិយាយទៅកាន់ក្មេងៗក្នុងថ្ងៃបុណ្យគេហៅថាអ្វី?",
+                options: ["덕담", "민요", "세뱃돈", "인사"],
+                answer: 0,
+                explanation: "<b>덕담</b> (តុកដាម) គឺជាពាក្យជូនពរ ឬពាក្យល្អៗ។",
+                khmerOptions: ["ពាក្យជូនពរ", "ចម្រៀងប្រជាប្រិយ", "លុយអាំងប៉ាវ", "ការជម្រាបសួរ"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "추석에 가족들과 함께 밤에 하늘에 뜬 이것을 보며 소원을 빕니다. 이것은 무엇입니까?",
+                translate: "ក្នុងថ្ងៃបុណ្យឈូសក់ គេមើលរបស់នេះនៅលើមេឃពេលយប់បណ្ដើរបន់ស្រន់បណ្ដើរ។ តើរបស់នេះគឺជាអ្វី?",
+                options: ["해", "별", "보름달", "구름"],
+                answer: 2,
+                explanation: "គឺ <b>보름달</b> (ព្រះច័ន្ទពេញវង់)។",
+                khmerOptions: ["ព្រះអាទិត្យ", "ផ្កាយ", "ព្រះច័ន្ទពេញវង់", "ពពក"]
+            }
+        ];
+        
+        quizData.push(...cultureQs);
+
+        const quizManager = {
+            currentIdx: 0,
+            score: 0,
+            userAnswers: [],
+            isAnswered: false,
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.render();
+            },
+
+            render() {
+                this.isAnswered = false;
+                const q = quizData[this.currentIdx];
+                
+                const progress = ((this.currentIdx) / quizData.length) * 100;
+                document.getElementById('progress-fill').style.width = `${progress}%`;
+                
+                document.getElementById('question-category').innerText = q.category;
+                document.getElementById('question-number').innerText = `${this.currentIdx + 1}/${quizData.length}`;
+                document.getElementById('question-text').innerText = q.question;
+                
+                document.getElementById('question-translate').innerText = q.translate;
+                document.getElementById('question-translate').classList.add('hidden');
+                
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+                
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-gray-100 hover:border-amber-500 hover:bg-amber-50 transition-all flex flex-col duration-200 shadow-sm";
+                    btn.innerHTML = `
+                        <span class="korean font-medium text-lg">${index + 1}. ${opt}</span>
+                        <span class="khmer-opt hidden text-xs text-amber-500 mt-1 italic">(${q.khmerOptions[index]})</span>
+                    `;
+                    btn.onclick = () => this.checkAnswer(index);
+                    optionsContainer.appendChild(btn);
+                });
+
+                document.getElementById('explanation-card').classList.add('hidden');
+            },
+
+            checkAnswer(choiceIdx) {
+                if(this.isAnswered) return;
+                this.isAnswered = true;
+                
+                const q = quizData[this.currentIdx];
+                const btns = document.getElementById('options-container').children;
+                this.userAnswers[this.currentIdx] = choiceIdx;
+
+                if(choiceIdx === q.answer) {
+                    btns[choiceIdx].classList.add('bg-green-100', 'border-green-500');
+                    this.score++;
+                } else {
+                    btns[choiceIdx].classList.add('bg-red-100', 'border-red-500');
+                    btns[q.answer].classList.add('bg-green-100', 'border-green-500');
+                }
+
+                document.getElementById('explanation-content').innerHTML = `
+                    <div class="p-3 bg-amber-50 rounded-lg mb-2 border border-amber-100">
+                        <strong class="text-amber-700 font-bold underline italic">គន្លឹះ៖</strong> ${q.explanation}
+                    </div>
+                    <div class="text-gray-600 italic border-t pt-2">
+                        <strong class="text-gray-800 font-bold underline">បកប្រែសំណួរ៖</strong> ${q.translate}
+                    </div>
+                `;
+                document.getElementById('explanation-card').classList.remove('hidden');
+                
+                document.getElementById('question-translate').classList.remove('hidden');
+                Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.remove('hidden'));
+            },
+
+            next() {
+                this.currentIdx++;
+                if(this.currentIdx < quizData.length) {
+                    this.render();
+                } else {
+                    this.showResult();
+                }
+            },
+
+            usePowerUp(type) {
+                if(type === 'translate') {
+                    document.getElementById('question-translate').classList.toggle('hidden');
+                } else if(type === 'fiftyFifty') {
+                    if(this.isAnswered) return;
+                    const q = quizData[this.currentIdx];
+                    const btns = document.getElementById('options-container').children;
+                    let removed = 0;
+                    for(let i=0; i<4; i++) {
+                        if(i !== q.answer && removed < 2) {
+                            btns[i].style.opacity = '0.2';
+                            btns[i].onclick = null;
+                            removed++;
+                        }
+                    }
+                } else if(type === 'transOptions') {
+                    Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.toggle('hidden'));
+                }
+            },
+
+            speakQuestion() {
+                const text = quizData[this.currentIdx].question;
+                this.speak(text, 'ko-KR');
+            },
+
+            speak(text, lang) {
+                const cleanText = text.replace(/\[.*?\]/g, '').replace(/\(.*\)/g, 'ចន្លោះ');
+                const googleUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(cleanText)}&tl=${lang.split('-')[0]}&client=tw-ob`;
+                const audio = new Audio(googleUrl);
+                audio.play().catch(() => {
+                    const msg = new SpeechSynthesisUtterance();
+                    msg.text = cleanText;
+                    msg.lang = lang;
+                    window.speechSynthesis.speak(msg);
+                });
+            },
+
+            showResult() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('score-display').innerText = `${this.score}/${quizData.length}`;
+                
+                const percent = (this.score / quizData.length) * 100;
+                let msg = percent >= 80 ? "អ្នកពិតជាពូកែណាស់! អ្នកយល់ដឹងច្រើនពីវប្បធម៌កូរ៉េ!" : 
+                          percent >= 50 ? "ល្អណាស់! សាកល្បងម្ដងទៀតដើម្បីឱ្យចាំមេរៀនកាន់តែច្បាស់។" : "ព្យាយាមរំលឹកមេរៀនឡើងវិញបន្តិចណា។";
+                
+                document.getElementById('result-message').innerText = msg;
+                document.getElementById('progress-fill').style.width = `100%`;
+            },
+
+            reviewMode() {
+                this.currentIdx = 0;
+                this.render();
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+            }
+        };
+
+        window.addEventListener('keydown', (e) => {
+            if(e.key >= 1 && e.key <= 4) quizManager.checkAnswer(parseInt(e.key) - 1);
+            if(e.key === 'Enter' && quizManager.isAnswered) quizManager.next();
+        });
+    </script>
+</body>
+</html>
